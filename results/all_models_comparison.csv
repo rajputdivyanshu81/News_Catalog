@@ -1,0 +1,8 @@
+model,test_acc,test_macroF1,train_sec,articles_per_sec,family
+Linear SVM,0.8326,0.8332,2.74,71071,classical
+Logistic Regression,0.8126,0.8159,2.65,837879,classical
+TextCNN (800),0.8068,0.8097,371.6,644,neural
+TextCNN (400),0.8044,0.8085,179.8,1078,neural
+TextCNN (200),0.7728,0.7762,54.5,1850,neural
+NB (scratch),0.7342,0.739,0.01,427081,classical
+BiLSTM (400),0.74,0.7388,210.7,459,neural

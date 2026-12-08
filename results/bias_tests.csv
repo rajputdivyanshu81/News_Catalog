@@ -1,0 +1,4 @@
+,accuracy,macro_F1
+majority-class baseline,0.579,
+source-only model,0.581,0.12
+length-only model,0.579,0.092

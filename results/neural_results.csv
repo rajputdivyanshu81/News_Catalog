@@ -1,0 +1,5 @@
+model,max_len,epochs_run,val_macroF1,test_acc,test_macroF1,train_sec,articles_per_sec
+TextCNN,200,8,0.782,0.7728,0.7762,54.5,1850
+TextCNN,400,12,0.8122,0.8044,0.8085,179.8,1078
+TextCNN,800,13,0.8205,0.8068,0.8097,371.6,644
+BiLSTM,400,6,0.7164,0.74,0.7388,210.7,459

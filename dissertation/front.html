@@ -1,0 +1,67 @@
+<!-- ===================== TITLE PAGE ===================== -->
+<div class="page">
+ <div class="front ctr" style="top:72pt">
+  <img src="assets/logo.png" style="width:84pt;display:block;margin:0 auto">
+  <div class="title-main" style="margin-top:34pt">{{TITLE_L1}}<br>{{TITLE_L2}}<br>{{TITLE_L3}}</div>
+  <div style="margin-top:26pt;font-weight:bold;font-size:11.955pt">DISSERTATION REPORT</div>
+  <div style="margin-top:14pt;font-style:italic;line-height:14.5pt">Submitted in partial fulfillment of the requirements<br>for the award of the degree<br>of</div>
+  <div style="margin-top:14pt;font-weight:bold;font-size:14.346pt;line-height:18pt">{{DEGREE}}</div>
+  <div style="line-height:16pt">in</div>
+  <div style="font-weight:bold;font-size:14.346pt;line-height:18pt">{{BRANCH_UPPER}}</div>
+  <div style="margin-top:22pt">Submitted by</div>
+  <div class="members" style="margin-top:9pt">
+   <div><b style="font-size:13pt">{{M1}}</b><br>Roll No. {{E1}}</div>
+   <div><b style="font-size:13pt">{{M2}}</b><br>Roll No. {{E2}}</div>
+   <div><b style="font-size:13pt">{{M3}}</b><br>Roll No. {{E3}}</div>
+   <div><b style="font-size:13pt">{{M4}}</b><br>Roll No. {{E4}}</div>
+  </div>
+  <div style="margin-top:20pt">Under the Supervision of</div>
+  <div style="margin-top:6pt;font-weight:bold;font-size:14.346pt">{{SUPERVISOR}}</div>
+  <div style="margin-top:22pt;font-weight:bold;line-height:15.5pt">{{DEPT_UPPER}}<br>{{UNIV_UPPER}}<br>{{CITY_UPPER}}<br>{{BATCH}}</div>
+ </div>
+</div>
+
+<!-- ===================== CERTIFICATE ===================== -->
+<div class="page">
+ <div class="front" style="top:72pt">
+  <img src="assets/logo.png" style="width:84pt;display:block;margin:0 auto">
+  <div class="fm-h14" style="margin-top:44pt"><span class="uline">CERTIFICATE</span></div>
+  <p style="margin-top:20pt;text-indent:17.559pt;line-height:23.908pt;text-align:justify">We hereby certify that the work embodied in the dissertation report entitled <b>“{{TITLE_PLAIN}}”</b> by <b>{{M1}}</b>, <b>{{M2}}</b>, <b>{{M3}}</b> and <b>{{M4}}</b>, in partial fulfillment of the requirements for the award of the degree of <b>{{DEGREE}} in {{BRANCH}}</b>, is an authentic record of our own work carried out under the supervision of <b>{{SUPERVISOR}}</b> during the session {{SESSION}}.</p>
+  <div style="display:grid;grid-template-columns:1fr 1fr;row-gap:18pt;margin-top:34pt">
+   <div class="sig"><b>({{M1}})</b></div><div class="sig" style="text-align:right"><b>({{M2}})</b></div>
+   <div class="sig"><b>({{M3}})</b></div><div class="sig" style="text-align:right"><b>({{M4}})</b></div>
+  </div>
+  <p style="margin-top:30pt;text-indent:0;line-height:23.908pt;text-align:justify">This is to certify that the above statement made by the students is correct to the best of my knowledge.</p>
+  <div class="sig" style="margin-top:34pt"><b>({{SUPERVISOR}})</b><br>Supervisor<br>Date:</div>
+  <div class="sig" style="margin-top:34pt;text-align:right"><b>({{HOD}})</b><br>Head of Department<br>Date:</div>
+ </div>
+</div>
+
+<!-- ===================== ABSTRACT ===================== -->
+<div class="page">
+ <div class="front" style="top:105pt">
+  <div class="fm-h"><span class="uline">ABSTRACT</span></div>
+  <div style="margin-top:28pt">
+  <p>Every day news organisations publish thousands of articles, and readers, editors and archivists need them sorted by topic before they can be searched or reused. Doing this by hand is slow and inconsistent. This dissertation presents <b>News Catalog</b>, a system that automatically assigns an English news article to one of eight categories (Politics, Sports, Technology, Business, Education, Entertainment, Health and Other) and stores it in a searchable catalog.</p>
+  <p>The models are trained on the MN-DS multilabel news dataset, whose 17 IPTC media topics were mapped to the eight categories. A cleaning pipeline repairs text encoding, removes HTML, links, bylines and repeated boilerplate, and filters out short, duplicate and near-duplicate articles, reducing 10,917 raw articles to 5,689 clean, balanced ones. Bias tests confirm that the category cannot be guessed from the news source or the article length alone. Three classical classifiers (a Multinomial Naive Bayes implemented from scratch, Logistic Regression and a Linear Support Vector Machine on TF-IDF features) and two neural networks trained from scratch (TextCNN and BiLSTM) are compared on a held-out test set.</p>
+  <p>The Linear SVM gives the best result at 83.3% accuracy. Weighting the headline more heavily and training on the training and validation data together raises the final model to <b>85.2% accuracy and 0.857 macro-F1</b>. When the model is less than 50% confident, the article is marked “Uncertain” instead of being guessed; on the remaining 94% of articles accuracy is 87.7%. The model is deployed in a web application that classifies pasted or uploaded articles, explains each decision through the words that drove it, and maintains an SQLite catalog of 17,322 articles that can be searched by category, source and keyword.</p>
+  <p><b>Keywords:</b> Natural Language Processing, Text Classification, News Categorisation, TF-IDF, Support Vector Machine, Naive Bayes, TextCNN, BiLSTM, Data Cleaning, News Catalog</p>
+  </div>
+ </div>
+</div>
+
+<!-- ===================== ACKNOWLEDGEMENT ===================== -->
+<div class="page">
+ <div class="front" style="top:62pt">
+  <div class="fm-h"><span class="uline">ACKNOWLEDGEMENT</span></div>
+  <div style="margin-top:16pt">
+  <p>We would like to express our sincere gratitude to our supervisor, <b>{{SUPERVISOR}}</b>, {{SUP_DEPT_LINE}}, for the guidance, encouragement and valuable suggestions throughout this project. The advice we received on how to evaluate a model honestly, and not only how to build one, shaped much of this work.</p>
+  <p>We are thankful to the Head of the Department and to all the faculty members of the department for the knowledge they shared with us over the past four years, and to the department for providing the facilities needed to carry out this work.</p>
+  <p>We also thank the authors of the MN-DS dataset for making their data openly available, and the developers of the open-source tools we relied on, including scikit-learn, NLTK, TensorFlow, pandas and Gradio. This project would not have been possible without them.</p>
+  <p>We owe our deepest gratitude to our parents and families for their love, patience and constant support throughout our studies. Finally, we thank our classmates and friends, who tested the application and gave honest feedback, and everyone who directly or indirectly helped us complete this dissertation titled <i>“{{TITLE_PLAIN}}.”</i></p>
+  <p class="ni" style="margin-top:22pt"><b>{{M1}}</b><br><b>{{M2}}</b><br><b>{{M3}}</b><br><b>{{M4}}</b></p>
+  <p class="ni">{{BRANCH}}, Batch {{BATCH}}<br>{{DEPT}}<br>{{UNIV}}, {{CITY}}</p>
+  <p class="ni"><b>Date:</b> {{DATE}}</p>
+  </div>
+ </div>
+</div>

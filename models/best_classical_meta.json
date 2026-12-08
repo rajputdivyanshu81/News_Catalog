@@ -1,0 +1,21 @@
+{
+  "name": "Linear SVM",
+  "classes": [
+    "Business",
+    "Education",
+    "Entertainment",
+    "Health",
+    "Other",
+    "Politics",
+    "Sports",
+    "Technology"
+  ],
+  "title_weight": 4,
+  "metrics": {
+    "test_accuracy": 0.8337,
+    "test_macro_f1": 0.8333,
+    "test_size": 854,
+    "train_size": 28532,
+    "trained_at": "2026-12-08T15:42:20"
+  }
+}

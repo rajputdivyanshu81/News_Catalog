@@ -1,0 +1,4 @@
+model,test_acc,test_macroF1,test_weightedF1,train_sec,articles_per_sec
+Linear SVM,0.8326,0.8332,0.8324,2.74,71071
+Logistic Regression,0.8126,0.8159,0.8124,2.65,837879
+NB (scratch),0.7342,0.739,0.732,0.01,427081

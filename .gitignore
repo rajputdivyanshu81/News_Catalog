@@ -1,0 +1,15 @@
+# environment and editor
+.venv/
+__pycache__/
+*.pyc
+.claude/
+.vscode/
+.github/modernize/
+
+# large or third-party data: too big for GitHub (100 MB limit) or not ours to redistribute.
+# Re-create with: src/collect_indian.py, src/prepare_*.py, src/fix_labels.py (see README)
+data/
+English_*_shc_ldc_lpc.csv
+catalog/*.db
+models/*.backup-*
+dissertation/dissertation.html

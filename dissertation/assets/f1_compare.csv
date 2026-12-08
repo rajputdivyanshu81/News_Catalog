@@ -1,0 +1,9 @@
+class,f1_baseline,f1_final
+Politics,0.791,0.828
+Sports,0.94,0.939
+Technology,0.81,0.83
+Business,0.772,0.784
+Education,0.836,0.841
+Entertainment,0.841,0.917
+Health,0.876,0.896
+Other,0.8,0.821

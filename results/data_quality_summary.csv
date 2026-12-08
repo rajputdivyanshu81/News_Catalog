@@ -1,0 +1,11 @@
+,MN-DS before,MN-DS after,news before,news after
+rows,10917,5689,23544,16462
+empty text,1,0,672,0
+exact duplicate text,537,0,6069,0
+< 50 words,282,0,1938,0
+median words,466,493,363,386
+max words,10998,10998,5471,5471
+mojibake (â€ / �),2,2,0,0
+HTML tags,5,0,35,0
+URLs,398,1,3356,0
+@handles,337,0,6082,3

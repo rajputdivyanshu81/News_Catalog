@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{TITLE_PLAIN}}</title>
+<style>
+/* Computer Modern (matplotlib's BaKoMa TTFs). These fonts use TeX encoding for a few ASCII
+   punctuation marks, so they are limited to the code points that render correctly; anything
+   else falls back to a matching serif. */
+@font-face { font-family: CMR; src: url('{{FONTDIR}}/cmr10.ttf');
+  unicode-range: U+0020-0021, U+0023-003B, U+003D, U+003F-005B, U+005D, U+0061-007A; }
+@font-face { font-family: CMR; font-weight: bold; src: url('{{FONTDIR}}/cmb10.ttf');
+  unicode-range: U+0020-0021, U+0023-003B, U+003D, U+003F-005B, U+005D, U+0061-007A; }
+@font-face { font-family: CMR; font-style: italic; src: url('{{FONTDIR}}/cmti10.ttf');
+  unicode-range: U+0020-0021, U+0023-003B, U+003D, U+003F-005B, U+005D, U+0061-007A; }
+@font-face { font-family: CMTT; src: url('{{FONTDIR}}/cmtt10.ttf');
+  unicode-range: U+0020-007E; }
+
+@page { size: A4; margin: 0; }
+html, body { margin: 0; padding: 0; background: #888; }
+body { font-family: CMR, 'Times New Roman', serif; font-size: 11.955pt; color: #000;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+@media print { body { background: none; } .page { margin: 0 !important; box-shadow: none !important; } }
+
+.page { width: 595.276pt; height: 841.89pt; position: relative; overflow: hidden; background: #fff;
+  margin: 0 auto 12pt; page-break-after: always; break-after: page; }
+.page:last-child { page-break-after: auto; break-after: auto; }
+.body { position: absolute; left: 70.866pt; top: 0; width: 453.544pt; }
+.folio { position: absolute; left: 0; width: 100%; text-align: center; font-size: 11.955pt; line-height: 14pt; }
+
+/* ---------------- running text */
+.body p, #src p, .front p { margin: 0; line-height: 23.908pt; text-align: justify; text-indent: 17.559pt;
+  hyphens: auto; -webkit-hyphens: auto; }
+p.ni, p.cont { text-indent: 0; }
+p.split { text-align-last: justify; }
+p.item { padding-left: 35pt; text-indent: -13pt; }
+p.item::before { content: "\2022"; display: inline-block; width: 13pt; text-indent: 0; }
+p.nitem { padding-left: 35pt; text-indent: -20pt; }
+p.nitem b.n { display: inline-block; width: 20pt; text-indent: 0; font-weight: normal; }
+p.bib { padding-left: 30pt; text-indent: -30pt; line-height: 23.908pt; text-align: left; hyphens: manual; }
+p.bib .bn { display: inline-block; width: 30pt; text-indent: 0; }
+code, .tt { font-family: CMTT, Consolas, monospace; font-size: 11.5pt; }
+i, em { font-style: italic; }
+
+h1, h2, h3, h4 { margin: 0; font-weight: bold; }
+.chap .cl, .chap .ct { font-size: 17.215pt; font-weight: bold; }
+.chap .cl { line-height: 20pt; }
+.chap .ct { line-height: 35.6pt; }
+h2 { font-size: 17.215pt; line-height: 21pt; display: flex; }
+h3 { font-size: 14.346pt; line-height: 18pt; display: flex; }
+h2 .num { min-width: 46pt; flex: none; }
+h3 .num { min-width: 50pt; flex: none; }
+h4 { font-size: 11.955pt; line-height: 23.908pt; }
+
+/* ---------------- floats */
+.fig, .tbl, .eq { text-align: center; }
+.fig img { display: block; margin: 0 auto; }
+.cap { font-size: 11.955pt; line-height: 15.5pt; text-align: center; margin-top: 9pt; padding: 0 20pt; }
+.tbl .cap { margin: 0 0 7pt; }
+table { border-collapse: collapse; margin: 0 auto; font-size: 10.95pt; line-height: 14pt; }
+table th, table td { padding: 3.2pt 7pt; vertical-align: top; }
+table thead th { border-top: 1pt solid #000; border-bottom: 0.6pt solid #000; font-weight: bold; }
+table tbody tr:last-child td { border-bottom: 1pt solid #000; }
+table td.l, table th.l { text-align: left; }
+table td.r, table th.r { text-align: right; }
+table td.c, table th.c { text-align: center; }
+table.grid td, table.grid th { border: 0.5pt solid #000; }
+.eq { display: flex; align-items: center; justify-content: center; position: relative; }
+.eq img { display: block; }
+.eq .eqn { position: absolute; right: 0; top: 50%; transform: translateY(-50%); }
+
+/* ---------------- front matter */
+.front { position: absolute; left: 70.866pt; width: 453.544pt; top: 0; }
+.ctr { text-align: center; }
+.title-main { font-size: 17.215pt; font-weight: bold; line-height: 24pt; }
+.uline { text-decoration: underline; text-underline-offset: 2.5pt; text-decoration-thickness: 0.7pt; }
+.fm-h { font-size: 17.215pt; font-weight: bold; text-align: center; line-height: 21pt; }
+.fm-h14 { font-size: 14.346pt; font-weight: bold; text-align: center; line-height: 18pt; }
+.sig { line-height: 23.908pt; }
+.members { display: grid; grid-template-columns: 1fr 1fr; row-gap: 10pt; column-gap: 20pt; margin: 0 30pt; }
+.members div { text-align: center; line-height: 17pt; }
+
+/* ---------------- contents and lists */
+.toc { font-size: 11.955pt; line-height: 14.5pt; display: flex; align-items: baseline; }
+.toc .tn { flex: none; }
+.toc .tt2 { flex: 0 1 auto; min-width: 0; }
+.toc .dots { flex: 1 1 0; min-width: 12pt; overflow: hidden; white-space: nowrap; margin: 0 4pt; letter-spacing: 3.2pt; text-align: right; direction: rtl; }
+.toc .pg { flex: none; min-width: 16pt; text-align: right; }
+.toc.ch { font-weight: bold; }
+.toc.ch .dots { visibility: hidden; }
+.toc.fmx { font-weight: bold; }
+.toc.sec { padding-left: 17pt; }
+.toc.sec .tn { width: 26pt; }
+.toc.sub { padding-left: 43pt; }
+.toc.sub .tn { width: 34pt; }
+.toc.ch .tn { width: 17pt; }
+.toc.lst { padding-left: 17pt; }
+.toc.lst .tn { width: 26pt; }
+.toc .tt2 { white-space: normal; }
+
+#src { position: absolute; left: -9999pt; top: 0; width: 453.544pt; visibility: hidden; }
+#work { position: absolute; left: -9999pt; top: 0; }
+</style>
+</head>
+<body>
+<div id="pages">
+{{FRONT}}
+</div>
+<div id="src">
+{{CONTENT}}
+</div>
+<div id="work"></div>
+<script>
+(async function () {
+ try {
+  const ST = x => document.body.dataset.stage = x;
+  const PX = 96 / 72;                       // CSS px per pt
+  const FIRST = 82.82 * PX;                 // first baseline on a normal page (from top)
+  const LAST = 752.24 * PX;                 // last allowed baseline (29 lines)
+  const LP = 23.908 * PX;                   // line pitch
+  const CHAP_BASE = 154.55 * PX;            // "Chapter N" baseline
+  const FOLIO = 800.91 * PX;                // page number baseline
+  const BOX_GAP = 12 * PX;                  // space around figures/tables
+  const EQ_GAP = 7 * PX;
+
+  const loaded = im => (im.complete && im.naturalWidth) ? Promise.resolve() : new Promise(r => { im.addEventListener('load', r); im.addEventListener('error', r); setTimeout(r, 4000); });
+  ST('fonts');
+  await document.fonts.ready;
+  ST('images');
+  await Promise.all([...document.images].map(loaded));
+
+  ST('probe');
+  const pagesEl = document.getElementById('pages');
+  const work = document.getElementById('work');
+
+  // ---------- probe metrics: baseline offset (bo) and line height (L) per block type
+  function probe(tag, cls, inner) {
+    const holder = document.createElement('div');
+    holder.className = 'body';
+    holder.style.position = 'absolute';
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    el.innerHTML = inner || 'Hg';
+    const mark = document.createElement('span');
+    mark.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
+    (el.querySelector('.ct') || el).appendChild(mark);
+    holder.appendChild(el); work.appendChild(holder);
+    const r = { bo: mark.offsetTop - el.offsetTop, L: parseFloat(getComputedStyle(el.querySelector('.ct') || el).lineHeight) };
+    holder.remove();
+    return r;
+  }
+  const M = {
+    p: probe('p', ''), h2: probe('h2', '', '<span class="num">1.1</span><span>Hg</span>'),
+    h3: probe('h3', '', '<span class="num">1.1.1</span><span>Hg</span>'), h4: probe('h4', ''),
+    bib: probe('p', 'bib'), toc: probe('div', 'toc', '<span class="tt2">Hg</span>'),
+    title: probe('div', 'fm-h'),
+  };
+  M.item = M.p; M.nitem = M.p;
+  const fp = probe('div', 'folio');
+  // chapter block: baseline of "Chapter N" and of the title's last line
+  const chapProbe = (() => {
+    const holder = document.createElement('div'); holder.className = 'body'; holder.style.position = 'absolute';
+    const el = document.createElement('div'); el.className = 'chap';
+    el.innerHTML = '<div class="cl">Chapter 1<span class="mk"></span></div><div class="ct">Hg<span class="mk"></span></div>';
+    el.querySelectorAll('.mk').forEach(m => m.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline');
+    holder.appendChild(el); work.appendChild(holder);
+    const [a, b] = el.querySelectorAll('.mk');
+    const r = { bo1: a.offsetTop - el.offsetTop, boCt: b.offsetTop - el.querySelector('.ct').offsetTop };
+    holder.remove(); return r;
+  })();
+  const L1 = 20 * PX, LCT = 35.6 * PX;
+
+  // baseline-to-baseline distances (pt) between consecutive blocks, from the sample PDF
+  const BEFORE = {
+    'p>p': 23.908, 'h2>p': 35.75, 'h3>p': 31.9, 'h4>p': 23.908, 'chap>p': 47.8, 'chap>h2': 61.77,
+    'p>h2': 54.29, 'p>h3': 45.5, 'p>h4': 35.0, 'h2>h3': 40.0, 'h2>h2': 50.0, 'h3>h4': 30, 'h2>h4': 32,
+    'p>item': 33.87, 'item>item': 33.87, 'item>p': 35.0, 'h2>item': 38, 'h3>item': 35, 'h4>item': 30,
+    'item>h2': 54.29, 'item>h3': 45.5, 'item>h4': 35, 'chap>bib': 50, 'bib>bib': 30.5,
+    'toc>toc': 14.5, 'toc>tocch': 26, 'tocch>toc': 14.5, 'tocch>tocch': 26, 'title>toc': 48, 'title>tocch': 48,
+  };
+  const kind = el => {
+    if (el.classList.contains('chap')) return 'chap';
+    if (el.tagName === 'H2') return 'h2';
+    if (el.tagName === 'H3') return 'h3';
+    if (el.tagName === 'H4') return 'h4';
+    if (el.classList.contains('fig') || el.classList.contains('tbl')) return 'box';
+    if (el.classList.contains('eq')) return 'eq';
+    if (el.classList.contains('bib')) return 'bib';
+    if (el.classList.contains('item') || el.classList.contains('nitem')) return 'item';
+    if (el.classList.contains('toc')) return el.classList.contains('ch') ? 'tocch' : 'toc';
+    if (el.classList.contains('fmtitle')) return 'title';
+    return 'p';
+  };
+  const metric = k => k === 'tocch' ? M.toc : (M[k] || M.p);
+  const textlike = k => !['box', 'eq', 'chap', 'title'].includes(k);
+
+  // ---------- numbering (chapters, sections, figures, tables, equations) + cross-reference ids
+  const src = document.getElementById('src');
+  const blocks = [...src.children];
+  const ids = {}; const lists = { fig: [], tbl: [] }; const heads = [];
+  let ch = 0, sec = 0, sub = 0, nf = 0, nt = 0, ne = 0, chapNumbered = true;
+  let prevK = null;
+  for (const el of blocks) {
+    const k = kind(el);
+    if (k === 'p' && el.tagName === 'P' && ['chap', 'h2', 'h3', 'h4'].includes(prevK)) el.classList.add('ni');
+    prevK = k;
+    if (k === 'chap') {
+      chapNumbered = !el.hasAttribute('data-unnumbered');
+      if (chapNumbered) { ch++; sec = sub = nf = nt = ne = 0; }
+      const title = el.getAttribute('data-title');
+      el.innerHTML = (chapNumbered ? `<div class="cl">Chapter ${ch}</div>` : '') + `<div class="ct">${title}</div>`;
+      if (!chapNumbered) el.classList.add('unnum');
+      heads.push({ el, lvl: 0, num: chapNumbered ? String(ch) : '', title: el.getAttribute('data-toc') || title });
+    } else if (k === 'h2') {
+      sec++; sub = 0; const t = el.innerHTML;
+      el.innerHTML = `<span class="num">${ch}.${sec}</span><span>${t}</span>`;
+      heads.push({ el, lvl: 1, num: `${ch}.${sec}`, title: t });
+    } else if (k === 'h3') {
+      sub++; const t = el.innerHTML;
+      el.innerHTML = `<span class="num">${ch}.${sec}.${sub}</span><span>${t}</span>`;
+      heads.push({ el, lvl: 2, num: `${ch}.${sec}.${sub}`, title: t });
+    } else if (el.classList.contains('fig')) {
+      nf++; const n = `${ch}.${nf}`; if (el.id) ids[el.id] = n;
+      const cap = el.getAttribute('data-cap');
+      const w = parseFloat(el.getAttribute('data-w') || '0.9');
+      el.innerHTML = `<img src="${el.getAttribute('data-src')}" style="width:${(453.544 * w).toFixed(1)}pt">` +
+        `<div class="cap">Figure ${n}: ${cap}</div>`;
+      lists.fig.push({ el, num: n, title: el.getAttribute('data-short') || cap });
+    } else if (el.classList.contains('tbl')) {
+      nt++; const n = `${ch}.${nt}`; if (el.id) ids[el.id] = n;
+      const cap = el.getAttribute('data-cap');
+      el.insertAdjacentHTML('afterbegin', `<div class="cap">Table ${n}: ${cap}</div>`);
+      lists.tbl.push({ el, num: n, title: el.getAttribute('data-short') || cap });
+    } else if (k === 'eq') {
+      ne++; const n = `${ch}.${ne}`; if (el.id) ids[el.id] = n;
+      const img = new Image(); img.src = el.getAttribute('data-src'); await loaded(img);
+      const w = (img.naturalWidth || 200) * (parseFloat(el.getAttribute('data-scale') || '1'));
+      el.innerHTML = `<img src="${img.src}" style="width:${w}px"><span class="eqn">(${n})</span>`;
+    }
+  }
+  src.querySelectorAll('a.ref').forEach(a => { a.textContent = ids[a.dataset.to] || '??'; a.removeAttribute('href'); });
+  ST('srcimg');
+  await Promise.all([...src.querySelectorAll('img')].map(loaded));
+
+  // ---------- word tokens for splitting paragraphs (each word keeps its inline-tag chain)
+  function tokens(p) {
+    const out = [];
+    (function walk(node, chain) {
+      for (const n of node.childNodes) {
+        if (n.nodeType === 3) {
+          const parts = n.textContent.split(/(\s+)/);
+          for (const s of parts) {
+            if (!s) continue;
+            if (/^\s+$/.test(s)) { out.push({ space: true }); continue; }
+            let h = s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            for (let i = chain.length - 1; i >= 0; i--) h = chain[i][0] + h + chain[i][1];
+            out.push({ html: h });
+          }
+        } else if (n.nodeType === 1) {
+          const tag = n.tagName.toLowerCase();
+          const attrs = [...n.attributes].map(a => ` ${a.name}="${a.value}"`).join('');
+          if (tag === 'br' || tag === 'img' || n.classList.contains('nobreak')) { out.push({ html: n.outerHTML }); continue; }
+          walk(n, chain.concat([[`<${tag}${attrs}>`, `</${tag}>`]]));
+        }
+      }
+    })(p, []);
+    // merge into words (space tokens separate words)
+    const words = []; let cur = '';
+    for (const t of out) { if (t.space) { if (cur) words.push(cur); cur = ''; } else cur += t.html; }
+    if (cur) words.push(cur);
+    return words;
+  }
+
+  // ---------- pagination engine
+  function newPage(opts = {}) {
+    const pg = document.createElement('div'); pg.className = 'page';
+    const body = document.createElement('div'); body.className = 'body';
+    body.style.height = (LAST + (M.p.L - M.p.bo)) + 'px';
+    pg.appendChild(body);
+    if (opts.folio) {
+      const f = document.createElement('div'); f.className = 'folio'; f.textContent = opts.folio;
+      f.style.top = (FOLIO - fp.bo) + 'px'; pg.appendChild(f);
+    }
+    return { pg, body, prev: null, prevEl: null };
+  }
+  const bottomOf = el => el.offsetTop + el.offsetHeight;
+
+  function paginate(list, opts) {
+    const pages = []; let pageNo = opts.startNo || 1;
+    let P = null; const deferred = [];
+    const open = () => {
+      P = newPage({ folio: opts.folio ? String(pageNo) : null }); pages.push(P);
+      P.pg.dataset.page = pageNo; pageNo++;
+      pagesEl.insertBefore(P.pg, opts.before || null);
+      // place deferred floats first
+      while (deferred.length) { const d = deferred.shift(); place(d, true); }
+    };
+    function marginFor(el, k) {
+      if (!P.prevEl) {                                   // top of page
+        if (k === 'chap') return CHAP_BASE - chapProbe.bo1;
+        if (k === 'title') return parseFloat(el.dataset.top || 145) * PX - M.title.bo;
+        if (k === 'box' || k === 'eq') return FIRST - 17 * PX;
+        return FIRST - metric(k).bo;
+      }
+      const pk = P.prev;
+      if (k === 'box') return BOX_GAP + (textlike(pk) ? 0 : 0) - (textlike(pk) ? 0 : 0);
+      if (k === 'eq') return EQ_GAP;
+      if (pk === 'box' || pk === 'eq') {
+        return (pk === 'eq' ? EQ_GAP : BOX_GAP) + 2 * PX;
+      }
+      let before = BEFORE[pk + '>' + k];
+      if (before === undefined) before = BEFORE['p>' + k] || 23.908;
+      before *= PX;
+      let prevTail;                                     // distance from prev last baseline to its box bottom
+      if (pk === 'chap') prevTail = LCT - chapProbe.boCt;
+      else if (pk === 'title') prevTail = M.title.L - M.title.bo;
+      else { const m = metric(pk); prevTail = m.L - m.bo; }
+      const boThis = k === 'chap' ? chapProbe.bo1 : metric(k).bo;
+      return before - prevTail - boThis;
+    }
+    function fits(el) { return bottomOf(el) <= P.body.clientHeight + 0.5; }
+    function put(el, k) {
+      el.style.marginTop = marginFor(el, k) + 'px';
+      P.body.appendChild(el);
+    }
+    function commit(el, k) { P.prev = k; P.prevEl = el; el.dataset.page = P.pg.dataset.page; }
+
+    function place(el, isDeferred) {
+      const k = kind(el);
+      if ((k === 'box' || k === 'eq') && !isDeferred && deferred.length) { deferred.push(el); return; }
+      if (k === 'chap' || el.classList.contains('newpage')) {
+        if (P.prevEl || !P) open();
+        if (k === 'chap' && opts.openright && (+P.pg.dataset.page) % 2 === 0) open();
+      }
+      put(el, k);
+      if (fits(el)) {
+        // keep headings with at least two lines of what follows
+        if (['h2', 'h3', 'h4'].includes(k) && el._next) {
+          const nk = kind(el._next);
+          let need = 2 * LP;
+          if (nk === 'box') need = Math.min(el._next._h || 200, 260 * PX);
+          if (bottomOf(el) + need > P.body.clientHeight) { el.remove(); open(); put(el, k); }
+        }
+        commit(el, k); return;
+      }
+      el.remove();
+      if (k === 'p' || k === 'item' || k === 'bib') {
+        const words = el._words || tokens(el);
+        const mk = n => { const c = el.cloneNode(false); c.innerHTML = words.slice(0, n).join(' '); return c; };
+        let lo = 0, hi = words.length - 1;
+        while (lo < hi) {
+          const mid = Math.ceil((lo + hi) / 2); const c = mk(mid); put(c, k);
+          const ok = fits(c); c.remove(); if (ok) lo = mid; else hi = mid - 1;
+        }
+        let first = lo ? mk(lo) : null;
+        if (first) { put(first, k); if (first.offsetHeight < 2 * metric(k).L - 2) { first.remove(); first = null; } }
+        if (first) {
+          first.classList.add('split'); commit(first, k);
+          const rest = el.cloneNode(false); rest.classList.add('cont'); rest.classList.remove('item');
+          if (el.classList.contains('item')) rest.style.paddingLeft = '35pt';
+          rest._words = words.slice(lo); rest.innerHTML = rest._words.join(' ');
+          open(); place(rest);
+        } else { open(); place(el); }
+        return;
+      }
+      if ((k === 'box' || k === 'eq') && !isDeferred && P.prevEl) { deferred.push(el); return; }
+      if (P.prevEl) { open(); place(el); return; }
+      put(el, k); commit(el, k); el.dataset.overflow = '1';   // too tall even for an empty page
+    }
+
+    list.forEach((el, i) => { el._next = list[i + 1]; if (kind(el) === 'box') { el._h = el.offsetHeight; } });
+    open();
+    for (const el of list) place(el);
+    while (deferred.length) { open(); }
+    return pages;
+  }
+
+  // ---------- body
+  ST('paginate');
+  const bodyPages = paginate(blocks, { folio: true, startNo: 1 });
+
+  // ---------- contents / list of tables / list of figures (front matter, unnumbered)
+  const anchor = bodyPages[0].pg;
+  const pageOf = el => el.dataset.page || (el.closest && el.closest('.page') ? el.closest('.page').dataset.page : '');
+  function mkTitle(text, top) {
+    const d = document.createElement('div'); d.className = 'fmtitle fm-h'; d.textContent = text;
+    d.dataset.top = top; return d;
+  }
+  function tocLine(cls, num, title, pg) {
+    const d = document.createElement('div'); d.className = 'toc ' + cls;
+    d.innerHTML = `<span class="tn">${num}</span><span class="tt2">${title}</span><span class="dots">${'. '.repeat(120)}</span><span class="pg">${pg}</span>`;
+    return d;
+  }
+  const finalPage = el => { let p = el.closest('.page'); return p ? p.dataset.page : el.dataset.page; };
+  // headings that were split are never split, so their page is where they sit
+  const tocBlocks = [mkTitle('Contents', 145)];
+  for (const fm of ['Certificate', 'Abstract', 'Acknowledgement', 'Contents', 'List of Tables', 'List of Figures']) {
+    tocBlocks.push(tocLine('ch fmx', '', fm, ''));
+  }
+  for (const h of heads) {
+    const pg = finalPage(h.el);
+    if (h.lvl === 0) tocBlocks.push(tocLine('ch', h.num, h.title, pg));
+    else if (h.lvl === 1) tocBlocks.push(tocLine('sec', h.num, h.title.replace(/<[^>]+>/g, ''), pg));
+    else tocBlocks.push(tocLine('sub', h.num, h.title.replace(/<[^>]+>/g, ''), pg));
+  }
+  function listBlocks(title, items) {
+    const out = [mkTitle(title, 145)]; let lastCh = null;
+    for (const it of items) {
+      const c = it.num.split('.')[0];
+      const line = tocLine('lst', it.num, it.title, finalPage(it.el));
+      if (lastCh !== null && c !== lastCh) line.classList.add('chgap');
+      lastCh = c; out.push(line);
+    }
+    return out;
+  }
+  for (const group of [tocBlocks, listBlocks('List of Tables', lists.tbl), listBlocks('List of Figures', lists.fig)]) {
+    group.forEach(g => { src.appendChild(g); g.style.width = '453.544pt'; });
+    paginate(group, { folio: false, before: anchor });
+  }
+  // extra gap between chapter groups in the lists
+  document.querySelectorAll('.toc.chgap').forEach(e => e.style.marginTop = (parseFloat(e.style.marginTop) + 9 * PX) + 'px');
+
+  // ---------- report for the build script
+  const all = [...document.querySelectorAll('#pages .page')];
+  const over = all.filter(pg => { const b = pg.querySelector('.body'); return b && b.scrollHeight > b.clientHeight + 1; })
+    .map(pg => pg.dataset.page);
+  document.body.dataset.pages = all.length;
+  document.body.dataset.overflow = over.join(',');
+  document.body.dataset.bodypages = bodyPages.length;
+  document.body.dataset.done = '1';
+  src.remove(); work.remove();
+  const hm = location.hash.match(/p=(\d+)-(\d+)(?:,z=([\d.]+))?/);
+  if (hm) {
+    all.forEach((pg, i) => { if (i + 1 < +hm[1] || i + 1 > +hm[2]) pg.style.display = 'none'; else pg.style.margin = '0'; });
+    pagesEl.style.cssText = `display:grid;grid-template-columns:repeat(4,595.276pt);gap:10pt;zoom:${hm[3] || 0.5}`;
+  }
+ } catch (e) { document.body.dataset.error = String(e && e.stack || e); }
+})();
+</script>
+</body>
+</html>
