@@ -9,14 +9,14 @@ md("""
 # Notebook 1: Data Loading, Cleaning, EDA and Split
 **Project:** News Catalog Using NLP
 
-Is notebook mein:
-1. MN-DS (labeled training data) aur `news_article.csv` (unlabeled, jise model baad mein categorize karega) load karna
+This notebook:
+1. Load MN-DS (labelled training data) and `news_article.csv` (unlabelled, classified later by the model)
 2. Data quality audit
 3. Noise removal (encoding, HTML, URLs, boilerplate, bylines, duplicates, near-duplicates)
 4. 8-class label mapping
-5. Detailed EDA (graphs `results/figures/` mein save hote hain)
-6. Bias checks (source bias, length bias) aur label-noise detection
-7. Balancing aur 70/15/15 stratified split
+5. Detailed EDA (graphs saved in `results/figures/`)
+6. Bias checks (source bias, length bias) and label-noise detection
+7. Balancing and 70/15/15 stratified split
 """)
 
 code(r'''
@@ -64,8 +64,8 @@ mnds[["source", "title", "content", "category_level_1", "category_level_2"]].hea
 
 md("""
 ### `news_article.csv` repair
-Is CSV mein text ke andar ke commas ki wajah se text kai columns (`Unnamed: 3...171`) mein bikhar gaya hai.
-Har row mein pehla field = title, baaki saare non-empty fields ko wapas jodkar text banate hain.
+Commas inside the article text split each row of this CSV across many columns (`Unnamed: 3...171`).
+The first field of each row is the title; all other non-empty fields are joined back into the text.
 """)
 code(r'''
 rows = []
@@ -124,6 +124,8 @@ CLASSES = ["Politics", "Sports", "Technology", "Business", "Education", "Enterta
 fig, ax = plt.subplots(1, 2, figsize=(15, 5))
 mnds["category_level_1"].value_counts().plot.barh(ax=ax[0], color="#4C72B0"); ax[0].set_title("Original 17 IPTC categories"); ax[0].invert_yaxis()
 mnds["label"].value_counts().reindex(CLASSES).plot.bar(ax=ax[1], color="#DD8452"); ax[1].set_title("Mapped 8 classes (before cleaning)")
+ax[0].set_xlabel("Number of articles"); ax[0].set_ylabel("IPTC category")
+ax[1].set_xlabel("Class"); ax[1].set_ylabel("Number of articles")
 savefig("01_class_distribution_raw.png")
 ''')
 
@@ -217,9 +219,11 @@ mnds["n_words"] = wc(mnds["text"])
 fig, ax = plt.subplots(1, 2, figsize=(15, 5))
 sns.histplot(mnds["n_words"].clip(upper=3000), bins=60, ax=ax[0]); ax[0].set_title("Article length (words, clipped at 3000)")
 sns.boxplot(data=mnds, x="label", y="n_words", order=CLASSES, ax=ax[1], showfliers=False); ax[1].set_title("Length per class"); ax[1].tick_params(axis="x", rotation=30)
+ax[0].set_xlabel("Article length (words)"); ax[0].set_ylabel("Number of articles")
+ax[1].set_xlabel("Class"); ax[1].set_ylabel("Article length (words)")
 savefig("02_length_distribution.png")
 print(mnds.groupby("label")["n_words"].describe()[["count", "50%", "mean", "max"]].round(0))
-print("95th percentile length:", int(mnds["n_words"].quantile(0.95)), "words  -> neural model max_len ke liye")
+print("95th percentile length:", int(mnds["n_words"].quantile(0.95)), "words  -> used for the neural model max_len")
 ''')
 
 md("## 8. EDA: top words and distinctive words per class")
@@ -234,6 +238,7 @@ for ax, c in zip(axes.flat, CLASSES):
     freq = np.asarray(Xc[m].sum(0)).ravel()
     top = freq.argsort()[::-1][:15]
     ax.barh(vocab[top][::-1], freq[top][::-1], color="#55A868"); ax.set_title(c)
+fig.supxlabel("Number of times the word occurs in the articles of the class"); fig.supylabel("Word")
 savefig("03_top_words_per_class.png")
 
 # Distinctive words (TF-IDF mean per class minus overall mean)
@@ -262,7 +267,8 @@ print("Unique sources:", mnds["source"].nunique())
 top_src = mnds["source"].value_counts().head(15).index
 ct = pd.crosstab(mnds["source"], mnds["label"]).reindex(columns=CLASSES)
 plt.figure(figsize=(12, 7))
-sns.heatmap(ct.loc[top_src], annot=True, fmt="d", cmap="Blues"); plt.title("Top 15 sources x class")
+sns.heatmap(ct.loc[top_src], annot=True, fmt="d", cmap="Blues", cbar_kws={"label": "Number of articles"})
+plt.title("Top 15 sources x class"); plt.xlabel("Class"); plt.ylabel("Source")
 savefig("05_source_class_heatmap.png")
 
 share = (ct / ct.sum(0)).max(0).round(3)
@@ -273,7 +279,7 @@ print(pd.DataFrame({"top source": dom, "share": share}))
 
 md("""
 ## 10. Bias tests
-Agar sirf **source name** ya sirf **article length** se category predict ho sake, toh model topic ki jagah shortcut seekh sakta hai.
+If the category could be predicted from the **source name** or the **article length** alone, the model could learn a shortcut instead of the topic.
 """)
 code(r'''
 y = mnds["label"].values
@@ -294,7 +300,7 @@ print(bias)
 
 md("""
 ## 11. Label-noise detection (confident learning)
-5-fold cross-validation se har article ki out-of-fold probability nikaalte hain. Jahan model ko 80% se zyada confidence hai ki label kuch aur hona chahiye, woh articles **manual review** ke liye `label_noise_candidates.csv` mein save hote hain. Inhe automatically drop nahi kiya jaata.
+5-fold cross-validation gives every article an out-of-fold probability. Articles where the model is more than 80% confident that the label should be different are saved to `label_noise_candidates.csv` for **manual review**. They are not dropped automatically.
 """)
 code(r'''
 tf = TfidfVectorizer(max_features=50000, ngram_range=(1, 2), stop_words="english", sublinear_tf=True, min_df=2)
@@ -318,15 +324,15 @@ fig, ax = plt.subplots(1, 2, figsize=(18, 7))
 sns.scatterplot(x=emb[:, 0], y=emb[:, 1], hue=mnds["label"], hue_order=CLASSES, s=6, ax=ax[0], palette="tab10"); ax[0].set_title("Colored by class")
 src = mnds["source"].where(mnds["source"].isin(mnds["source"].value_counts().head(8).index), "other sources")
 sns.scatterplot(x=emb[:, 0], y=emb[:, 1], hue=src, s=6, ax=ax[1], palette="tab10"); ax[1].set_title("Colored by source (top 8)")
-for a in ax: a.legend(markerscale=3, fontsize=8)
+for a in ax: a.legend(markerscale=3, fontsize=8); a.set_xlabel("t-SNE dimension 1"); a.set_ylabel("t-SNE dimension 2")
 savefig("06_tsne_class_vs_source.png")
 ''')
 
-md("## 13. Balancing: 'Other' class ko downsample karna")
+md("## 13. Balancing: downsample the 'Other' class")
 code(r'''
 OTHER_CAP = 1500
 other = mnds[mnds["label"] == "Other"]
-# Other ke andar saari 10 IPTC categories ka mix barabar rakho
+# keep an even mix of the 10 IPTC categories inside Other
 other_s = other.groupby("category_level_1", group_keys=False).apply(
     lambda g: g.sample(min(len(g), OTHER_CAP // other["category_level_1"].nunique() + 1), random_state=SEED))
 other_s = other_s.sample(min(OTHER_CAP, len(other_s)), random_state=SEED)
@@ -335,7 +341,7 @@ funnel.append(("Other downsampled (final)", len(final)))
 
 fig, ax = plt.subplots(figsize=(10, 4.5))
 pd.DataFrame({"before": mnds["label"].value_counts(), "after": final["label"].value_counts()}).reindex(CLASSES).plot.bar(ax=ax)
-ax.set_title("Class distribution before vs after balancing")
+ax.set_title("Class distribution before vs after balancing"); ax.set_xlabel("Class"); ax.set_ylabel("Number of articles")
 savefig("07_class_balance_before_after.png")
 print(final["label"].value_counts().reindex(CLASSES))
 print("Imbalance ratio (max/min):", round(final["label"].value_counts().max() / final["label"].value_counts().min(), 2))
@@ -351,16 +357,16 @@ for n, d in [("train", train), ("val", val), ("test", test)]:
     print(f"{n:5s} {len(d):5d}", d["label"].value_counts().reindex(CLASSES).tolist())
 
 news[["title", "text"]].to_csv(os.path.join(PROC, "news_article_clean.csv"), index=False)
-print("news_article_clean.csv:", len(news), "rows (category baad mein model bharega)")
+print("news_article_clean.csv:", len(news), "rows (category filled in later by the model)")
 ''')
 
 md("## 15. Cleaning funnel and before/after summary")
 code(r'''
 fdf = pd.DataFrame(funnel, columns=["step", "rows"])
 plt.figure(figsize=(10, 4.5))
-plt.barh(fdf["step"][::-1], fdf["rows"][::-1], color="#8172B2")
+plt.barh(fdf["step"][::-1].str.replace("<", "under", regex=False), fdf["rows"][::-1], color="#8172B2")
 for i, v in enumerate(fdf["rows"][::-1]): plt.text(v, i, f" {v}", va="center")
-plt.title("MN-DS cleaning funnel")
+plt.title("MN-DS cleaning funnel"); plt.xlabel("Number of articles remaining"); plt.ylabel("Cleaning step")
 savefig("08_cleaning_funnel.png")
 
 audit_mnds_after = audit(final, "text", "MN-DS (after)")

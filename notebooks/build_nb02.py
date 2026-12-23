@@ -12,7 +12,7 @@ md("""
 3. Logistic Regression and Linear SVM (TF-IDF features), tuned on the validation set
 4. Test-set evaluation: accuracy, macro-F1, per-class report, confusion matrices
 5. Best model saved + `predict()` function
-6. Best model se `news_article.csv` ki category bharna
+6. Fill in the category of `news_article.csv` with the best model
 """)
 
 code(r'''
@@ -80,7 +80,7 @@ For class $c$ and word counts $x$:
 
 $$P(c \\mid x) \\propto P(c) \\prod_w P(w \\mid c)^{x_w}, \\qquad P(w \\mid c) = \\frac{N_{c,w} + \\alpha}{N_c + \\alpha |V|}$$
 
-Underflow se bachne ke liye log-space mein: $\\log P(c) + \\sum_w x_w \\log P(w \\mid c)$. $\\alpha = 1$ Laplace smoothing hai, taaki training mein na dikha word probability ko zero na kar de.
+In log space, to avoid underflow: $\\log P(c) + \\sum_w x_w \\log P(w \\mid c)$. $\\alpha = 1$ is Laplace smoothing, so a word not seen in training does not make the probability zero.
 """)
 code(r'''
 class NaiveBayesScratch:
@@ -194,12 +194,13 @@ fig, axes = plt.subplots(1, len(preds), figsize=(7 * len(preds), 6))
 for ax, (name, p) in zip(axes, preds.items()):
     cm = confusion_matrix(y_te, p, labels=CLASSES, normalize="true")
     sns.heatmap(cm, annot=True, fmt=".2f", cmap="Blues", xticklabels=CLASSES, yticklabels=CLASSES, ax=ax, cbar=False)
-    ax.set_title(f"{name}  (macro-F1 {f1_score(y_te, p, average='macro'):.3f})"); ax.set_xlabel("Predicted"); ax.set_ylabel("True")
+    ax.set_title(f"{name}  (macro-F1 {f1_score(y_te, p, average='macro'):.3f})"); ax.set_xlabel("Predicted class"); ax.set_ylabel("True class")
     ax.tick_params(axis="x", rotation=45)
 savefig("09_confusion_matrices_classical.png")
 
 f1s = pd.DataFrame({n: f1_score(y_te, p, labels=CLASSES, average=None) for n, p in preds.items()}, index=CLASSES)
 f1s.plot.bar(figsize=(12, 5)); plt.title("Per-class F1 on test set"); plt.ylim(0, 1); plt.xticks(rotation=30)
+plt.xlabel("Class"); plt.ylabel("F1 score")
 savefig("10_per_class_f1_classical.png")
 f1s.round(3)
 ''')

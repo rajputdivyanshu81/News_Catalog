@@ -1,6 +1,6 @@
 """News Catalog core: preprocessing, prediction and the SQLite catalog.
 
-Used by notebooks/04_catalog_app.ipynb and app.py.
+Used by notebooks/04_catalog.ipynb and app.py.
 """
 import os
 import re

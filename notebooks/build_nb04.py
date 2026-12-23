@@ -7,12 +7,12 @@ code = lambda s: cells.append(nbf.v4.new_code_cell(s.strip()))
 
 md("""
 # Notebook 4: News Catalog (SQLite)
-1. Best model (Linear SVM) load karke `predict()` test karna
-2. SQLite catalog banana aur articles add karna (MN-DS test set + `news_article.csv`)
+1. Load the best model (Linear SVM) and test `predict()`
+2. Build the SQLite catalog and add articles (MN-DS test set + `news_article.csv`)
 3. Catalog queries: category, source, keyword
 4. Catalog statistics aur graphs
 
-Web app ke liye project folder mein `app.py` chalao (README dekho).
+For the web app, run `app.py` in the project folder (see README).
 """)
 
 code(r'''

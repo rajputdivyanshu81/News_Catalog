@@ -11,7 +11,7 @@ md("""
 - Input-length experiment (how many words of the article the model reads)
 - Comparison with the classical models from Notebook 2
 
-CPU pe chalta hai (GPU optional).
+Runs on CPU (GPU optional).
 """)
 
 code(r'''

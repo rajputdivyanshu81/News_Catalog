@@ -33,12 +33,12 @@ C = 3.0
 PROC = os.path.join(nc.BASE, "data", "processed")
 INDIAN = os.path.join(nc.BASE, "data", "raw", "indian_news.csv")  # made by src/collect_indian.py
 RAW = os.path.join(nc.BASE, "data", "raw")
-# extra Indian sources: name -> (file, default weight, separate test file or None). Weights: full articles 1.0, short/noisy less.
+# extra Indian sources: name -> (file, default weight, separate test file or None). Weight 0 = off (Inshorts and TOI lowered accuracy).
 EXTRA = {
     "abp": (os.path.join(RAW, "indian_abp_train_fixed.csv"), 0.3, os.path.join(RAW, "indian_abp_test_fixed.csv")),  # src/fix_labels.py
     "fin": (os.path.join(RAW, "indian_fin.csv"), 0.3, None),                                                       # src/prepare_toi.py
-    "ins": (os.path.join(RAW, "indian_inshorts_fixed.csv"), 0.1, None),                                           # src/fix_labels.py
-    "toi": (os.path.join(RAW, "indian_toi.csv"), 0.1, None),                                                       # src/prepare_toi.py
+    "ins": (os.path.join(RAW, "indian_inshorts_fixed.csv"), 0.0, None),                                           # src/fix_labels.py
+    "toi": (os.path.join(RAW, "indian_toi.csv"), 0.0, None),                                                       # src/prepare_toi.py
 }
 
 
